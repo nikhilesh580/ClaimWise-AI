@@ -1,0 +1,9 @@
+{% extends "admin/layout.html" %}
+{% block title %}Activity Logs{% endblock %}{% block heading %}Application Activity Logs{% endblock %}
+{% block content %}
+<div class="panel"><div class="panel-title">Recent recorded events</div><p class="muted">These are visitor and application analytics events, not a complete administrator audit trail.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Event</th><th>Visitor reference</th><th>Path</th><th>Time</th></tr></thead><tbody>
+{% for event in events %}<tr><td>{{ event.event_type }}</td><td>{{ event.visitor_id[:12] if event.visitor_id else '—' }}…</td><td>{{ event.path or '—' }}</td><td>{{ event.created_at }}</td></tr>
+{% else %}<tr><td colspan="4">No events recorded yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

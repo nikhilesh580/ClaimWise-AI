@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}User Dashboard | ClaimWise AI{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="mb-4">
+        <p class="text-primary fw-semibold mb-1">USER WORKSPACE</p>
+        <h1 class="fw-bold">Welcome, {{ user.name }}!</h1>
+        <p class="text-muted">Manage and track your insurance claims from one place.</p>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100">
+                <h5 class="fw-bold">Account Overview</h5>
+                <p class="mb-2"><strong>Name:</strong> {{ user.name }}</p>
+                <p class="mb-2"><strong>Email:</strong> {{ user.email }}</p>
+                <p class="mb-0"><strong>Account Type:</strong> User</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100">
+                <div class="text-muted small">TOTAL CLAIMS</div>
+                <div class="display-5 fw-bold">{{ claim_count }}</div>
+                <a href="{{ url_for('user.my_claims') }}">View my claims</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100">
+                <h5 class="fw-bold">New Claim</h5>
+                <p class="text-muted">Register a new insurance claim.</p>
+                <a class="btn btn-primary mt-auto" href="{{ url_for('user.new_claim') }}">Submit a Claim</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

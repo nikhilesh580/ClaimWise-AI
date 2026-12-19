@@ -1,0 +1,41 @@
+{% extends "admin/layout.html" %}
+{% block title %}Analytics{% endblock %}
+{% block heading %}Analytics Intelligence{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+ <div class="muted small">Explore recorded traffic and registration activity.</div>
+ <div class="d-flex gap-2">
+  <a class="btn btn-sm {% if period == '7' %}btn-cyan{% else %}btn-outline-info{% endif %}" href="{{ url_for('admin.analytics',period=7) }}">7 Days</a>
+  <a class="btn btn-sm {% if period == '30' %}btn-cyan{% else %}btn-outline-info{% endif %}" href="{{ url_for('admin.analytics',period=30) }}">30 Days</a>
+ </div>
+</div>
+<div class="row g-3 mb-4">
+ <div class="col-md-6"><div class="stat"><div class="stat-label">RECORDED PAGE VIEWS IN PERIOD</div><div class="stat-value">{{ total_views }}</div></div></div>
+ <div class="col-md-6"><div class="stat"><div class="stat-label">REGISTRATION EVENTS IN PERIOD</div><div class="stat-value">{{ total_registrations }}</div></div></div>
+</div>
+<div class="panel mb-4">
+ <div class="panel-title">Traffic & Registration Trends</div><div class="panel-sub mb-3">Actual daily database event counts</div>
+ <div style="height:330px"><canvas id="combinedChart"></canvas></div>
+</div>
+<div class="panel">
+ <div class="panel-title mb-3">Most Visited Pages</div>
+ <div class="table-responsive"><table class="table">
+ <thead><tr><th>Page path</th><th>Recorded views</th></tr></thead>
+ <tbody>{% for path,views in pages %}
+ <tr><td>{{ path }}</td><td>{{ views }}</td></tr>
+ {% else %}<tr><td colspan="2">No page analytics recorded.</td></tr>{% endfor %}</tbody>
+ </table></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('combinedChart'),{
+ type:'line',
+ data:{labels:{{ chart_labels|tojson }},datasets:[
+ {label:'Page views',data:{{ chart_visits|tojson }},borderColor:'#00e5d4',backgroundColor:'rgba(0,229,212,.08)',fill:true,tension:.35},
+ {label:'Registrations',data:{{ chart_registrations|tojson }},borderColor:'#399bff',backgroundColor:'rgba(57,155,255,.08)',fill:false,tension:.35}
+ ]},
+ options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}
+});
+</script>
+{% endblock %}

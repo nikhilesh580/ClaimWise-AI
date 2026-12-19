@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}My Claims | ClaimWise AI{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <div class="text-primary fw-bold small">USER WORKSPACE</div>
+            <h1 class="fw-bold mb-1">My Claims</h1>
+            <p class="text-muted mb-0">Track your submitted insurance claims.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('user.new_claim') }}">+ Submit New Claim</a>
+    </div>
+
+    {% if claims %}
+    <div class="row g-3">
+        {% for claim in claims %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm p-4">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <div>
+                        <h5 class="fw-bold mb-1">{{ claim.claim_ref }}</h5>
+                        <div class="text-muted small">{{ claim.claim_type }} &middot; {{ claim.provider_name }}</div>
+                    </div>
+                    <span class="badge
+                        {% if claim.status == 'Approved' %}bg-success
+                        {% elif claim.status == 'Rejected' %}bg-danger
+                        {% elif claim.status == 'Under Review' %}bg-warning text-dark
+                        {% else %}bg-primary{% endif %}">
+                        {{ claim.status }}
+                    </span>
+                </div>
+                <hr>
+                <div class="row g-3">
+                    <div class="col-md-4"><small class="text-muted">Policy Number</small><div>{{ claim.policy_number }}</div></div>
+                    <div class="col-md-4"><small class="text-muted">Claimed Amount</small><div>&#8377;{{ "%.2f"|format(claim.claimed_amount) }}</div></div>
+                    <div class="col-md-4"><small class="text-muted">Submitted</small><div>{{ claim.created_at.strftime("%d %b %Y") }}</div></div>
+                </div>
+                <div class="mt-3">
+                    <strong>Preliminary AI Check</strong>
+                    <p class="text-muted small mb-0" style="white-space:pre-line">{{ claim.ai_summary }}</p>
+                </div>
+                {% if claim.documents %}
+                <div class="mt-3">
+                    <strong>Supporting Documents</strong>
+                    <ul class="small mt-2">
+                        {% for document in claim.documents %}
+                        <li>
+                            <a href="{{ url_for('user.download_document', document_id=document.id) }}">
+                                {{ document.original_filename }}
+                            </a>
+                            <span class="text-muted">
+                                ({{ "%.1f"|format(document.file_size / 1024) }} KB)
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                {% if claim.admin_note %}
+                <div class="alert alert-secondary mt-3 mb-0">
+                    <strong>Reviewer note:</strong> {{ claim.admin_note }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm p-5 text-center">
+        <h5>No claims submitted yet</h5>
+        <p class="text-muted">Your submitted claims will appear here.</p>
+        <a class="btn btn-primary mx-auto" href="{{ url_for('user.new_claim') }}">Submit Your First Claim</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

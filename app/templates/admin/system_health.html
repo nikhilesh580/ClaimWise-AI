@@ -1,0 +1,10 @@
+{% extends "admin/layout.html" %}
+{% block title %}System Health{% endblock %}{% block heading %}System Health Monitor{% endblock %}
+{% block content %}
+<div class="row g-3">
+ {% for label,value in [('Application',application_status),('Database',database_status),('Python',python_version),('Registered records',user_count),('Analytics events',event_count)] %}
+ <div class="col-md-6 col-xl-4"><div class="stat"><div class="stat-label">{{ label }}</div><div class="stat-value" style="font-size:22px">{{ value }}</div></div></div>
+ {% endfor %}
+</div>
+<div class="alert alert-warning mt-4">This is a basic application and database health check. CPU, RAM, disk monitoring and production uptime monitoring are not configured.</div>
+{% endblock %}

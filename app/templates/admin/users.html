@@ -1,0 +1,22 @@
+{% extends "admin/layout.html" %}
+{% block title %}Users{% endblock %}
+{% block heading %}User Intelligence{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+ <div class="col-md-4"><div class="stat"><div class="stat-label">TOTAL REGISTERED USERS</div><div class="stat-value">{{ total_users }}</div></div></div>
+ <div class="col-md-8"><div class="panel h-100"><form method="GET" class="d-flex gap-2 h-100 align-items-center">
+  <input class="form-control" name="q" value="{{ search }}" placeholder="Search by user name or email...">
+  <button class="btn btn-cyan">Search</button>
+  <a class="btn btn-outline-light" href="{{ url_for('admin.users') }}">Reset</a>
+ </form></div></div>
+</div>
+<div class="panel">
+ <div class="panel-title mb-3">Registered Account Directory <span class="muted">({{ users|length }} displayed)</span></div>
+ <div class="table-responsive"><table class="table">
+ <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Registration Date</th></tr></thead>
+ <tbody>{% for user in users %}
+ <tr><td class="fw-bold">{{ user.name }}</td><td>{{ user.email }}</td><td><span class="badge text-bg-secondary">{{ user.role }}</span></td><td>{{ user.created_at.strftime("%d %b %Y") if user.created_at else "—" }}</td></tr>
+ {% else %}<tr><td colspan="4">No matching accounts found.</td></tr>{% endfor %}</tbody>
+ </table></div>
+</div>
+{% endblock %}

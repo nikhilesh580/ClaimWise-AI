@@ -1,0 +1,185 @@
+{% extends "admin/layout.html" %}
+{% block title %}Control Center{% endblock %}
+{% block heading %}Settings & Control Center{% endblock %}
+{% block content %}
+<div class="settings-intro panel mb-4">
+ <div class="eyebrow">OWNER PREFERENCES</div>
+ <h2 class="mt-2 fw-bold">Configure your workspace</h2>
+ <p class="muted mb-0">Manage the appearance, security, notifications and integrations of ClaimWise AI.</p>
+</div>
+
+<div class="settings-shell">
+ <nav class="settings-nav panel">
+  <div class="nav-label">PREFERENCES</div>
+  <button class="setting-tab active" data-tab="general">⚙ General</button>
+  <button class="setting-tab" data-tab="appearance">◐ Appearance</button>
+  <button class="setting-tab" data-tab="notifications">♧ Notifications</button>
+  <div class="nav-label">ADMINISTRATION</div>
+  <button class="setting-tab" data-tab="profile">♙ Administrator Profile</button>
+  <button class="setting-tab" data-tab="security">♜ Security Center</button>
+  <button class="setting-tab" data-tab="privacy">◈ Privacy & Data</button>
+  <div class="nav-label">PLATFORM</div>
+  <button class="setting-tab" data-tab="integrations">⌘ Integrations</button>
+  <button class="setting-tab" data-tab="automation">⇄ Automation</button>
+  <button class="setting-tab" data-tab="analytics">▥ Analytics Preferences</button>
+  <button class="setting-tab" data-tab="maintenance">⚒ Maintenance</button>
+ </nav>
+
+ <div class="settings-content panel">
+  <section class="setting-section active" id="tab-general">
+   <h3>General preferences</h3>
+   <p class="muted">Basic workspace configuration.</p>
+   <div class="setting-row"><div><b>Application</b><p>ClaimWise AI</p></div><span class="setting-value">Current</span></div>
+   <div class="setting-row"><div><b>Administrator role</b><p>Owner-level administrative access</p></div><span class="setting-value">{{ admin.role }}</span></div>
+   <div class="setting-row"><div><b>Language</b><p>Interface display preference</p></div><select id="languagePref" class="form-select setting-select"><option value="en">English</option><option value="hi">Hindi (future interface support)</option></select></div>
+   <div class="setting-row"><div><b>Timezone</b><p>Used for local display preferences</p></div><select id="timezonePref" class="form-select setting-select"><option value="Asia/Kolkata">India Standard Time</option><option value="UTC">UTC</option><option value="America/New_York">Eastern Time</option><option value="Europe/London">London</option></select></div>
+   <button class="btn btn-cyan mt-3" id="saveGeneral">Save Preferences</button>
+  </section>
+
+  <section class="setting-section" id="tab-appearance">
+   <h3>Appearance & personalization</h3><p class="muted">Choose how your Owner Console looks.</p>
+   <div class="theme-grid">
+    <button class="theme-choice" data-theme-choice="dark"><span class="theme-preview preview-dark">◐</span><b>Dark mode</b><small>Dark workspace</small></button>
+    <button class="theme-choice" data-theme-choice="light"><span class="theme-preview preview-light">☀</span><b>Light mode</b><small>Bright workspace</small></button>
+    <button class="theme-choice" data-theme-choice="system"><span class="theme-preview preview-system">◑</span><b>System default</b><small>Follow device settings</small></button>
+   </div>
+   <h5 class="mt-4">Accent color</h5>
+   <div class="accent-options">
+    <button data-accent="cyan" class="accent-dot accent-cyan" aria-label="Cyan"></button>
+    <button data-accent="blue" class="accent-dot accent-blue" aria-label="Blue"></button>
+    <button data-accent="violet" class="accent-dot accent-violet" aria-label="Violet"></button>
+    <button data-accent="green" class="accent-dot accent-green" aria-label="Green"></button>
+    <button data-accent="orange" class="accent-dot accent-orange" aria-label="Orange"></button>
+   </div>
+   <div class="setting-row mt-4"><div><b>Compact layout</b><p>Reduce spacing in the admin interface</p></div><input type="checkbox" id="compactMode" class="form-check-input"></div>
+   <div class="setting-row"><div><b>Animations</b><p>Enable interface transitions</p></div><input type="checkbox" id="motionMode" class="form-check-input" checked></div>
+  </section>
+
+  <section class="setting-section" id="tab-notifications">
+   <h3>Notification preferences</h3><p class="muted">Choose which local dashboard notifications you prefer.</p>
+   {% for key,label,desc in [
+    ('registration','New registrations','Registration activity'),
+    ('login','Login events','Successful and failed login events'),
+    ('system','System alerts','Application and database warnings'),
+    ('claims','Claim updates','Claim workflow updates when implemented'),
+    ('reports','Report reminders','Scheduled report reminders when implemented')
+   ] %}
+   <div class="setting-row"><div><b>{{ label }}</b><p>{{ desc }}</p></div><input type="checkbox" class="form-check-input notification-pref" data-key="{{ key }}" checked></div>
+   {% endfor %}
+   <button class="btn btn-cyan mt-3" id="saveNotifications">Save Notification Preferences</button>
+   <p class="muted mt-3 small">These preferences are stored in this browser. Email and push delivery require a notification service.</p>
+  </section>
+
+  <section class="setting-section" id="tab-profile">
+   <h3>Administrator profile</h3><p class="muted">Update your account's display name and email.</p>
+   <form method="POST" action="{{ url_for('admin.settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label">Administrator name</label>
+    <input class="form-control mb-3" name="name" value="{{ admin.name }}" required minlength="2">
+    <label class="form-label">Email address</label>
+    <input class="form-control mb-3" type="email" name="email" value="{{ admin.email }}" required>
+    <label class="form-label">Account role</label>
+    <input class="form-control mb-3" value="{{ admin.role }}" disabled>
+    <button class="btn btn-cyan">Update Profile</button>
+   </form>
+  </section>
+
+  <section class="setting-section" id="tab-security">
+   <h3>Security center</h3><p class="muted">Security status and recommended protections.</p>
+   <div class="security-card"><span class="status-dot"></span><b>Password hashing</b><span class="setting-value">Enabled by application</span></div>
+   <div class="security-card"><span class="status-dot"></span><b>Role-based access control</b><span class="setting-value">Enabled</span></div>
+   <div class="security-card"><span class="status-dot"></span><b>CSRF protection</b><span class="setting-value">Configured</span></div>
+   <div class="security-card"><span class="status-dot"></span><b>HTTP-only session cookie</b><span class="setting-value">Configured</span></div>
+   <div class="alert alert-warning mt-3">Before public deployment, enable HTTPS, secure cookies, production secrets, rate limiting and a tested password recovery process. Do not use the Flask development server in production.</div>
+   <a class="btn btn-outline-info" href="{{ url_for('admin.activity') }}">Review Activity Logs</a>
+  </section>
+
+  <section class="setting-section" id="tab-privacy">
+   <h3>Privacy & data controls</h3><p class="muted">Transparency and responsible data handling.</p>
+   <div class="setting-row"><div><b>Anonymous visitor analytics</b><p>Visitor IDs are pseudonymous session identifiers, not verified identities.</p></div><span class="setting-value">Configured</span></div>
+   <div class="setting-row"><div><b>Analytics disclosure</b><p>Explain analytics collection in your public privacy notice.</p></div><span class="setting-value">Action required</span></div>
+   <div class="setting-row"><div><b>Data retention policy</b><p>Define and implement retention periods before production.</p></div><span class="setting-value">Not configured</span></div>
+   <div class="setting-row"><div><b>Medical data protection</b><p>Use access controls, encryption and minimum necessary data collection.</p></div><span class="setting-value">Review required</span></div>
+  </section>
+
+  <section class="setting-section" id="tab-integrations">
+   <h3>Integrations</h3><p class="muted">Prepare external services for future connection.</p>
+   <div class="integration-card"><div><b>Google Workspace</b><p>Google Sheets, Drive and OAuth-based integrations.</p><span class="setting-value">Not connected</span></div><span class="integration-icon">G</span></div>
+   <div class="integration-card"><div><b>n8n Automation</b><p>Webhook-driven workflows and scheduled automation.</p><span class="setting-value">Not connected</span></div><span class="integration-icon">n8n</span></div>
+   <div class="integration-card"><div><b>Email provider</b><p>Transactional email and system notifications.</p><span class="setting-value">Not connected</span></div><span class="integration-icon">✉</span></div>
+   <div class="alert alert-info mt-3">Integrations are informational until credentials, backend connectors and connection tests are implemented. Never paste API secrets into this page.</div>
+  </section>
+
+  <section class="setting-section" id="tab-automation">
+   <h3>Automation center</h3><p class="muted">Plan and monitor future workflow automation.</p>
+   <div class="setting-row"><div><b>Registration notification workflow</b><p>Trigger an alert after successful registration.</p></div><span class="setting-value">Not configured</span></div>
+   <div class="setting-row"><div><b>Scheduled analytics report</b><p>Generate periodic visitor reports.</p></div><span class="setting-value">Not configured</span></div>
+   <div class="setting-row"><div><b>Claim status workflow</b><p>Trigger notifications when claim processing is implemented.</p></div><span class="setting-value">Not configured</span></div>
+   <div class="setting-row"><div><b>Failure alerts</b><p>Notify administrators of system errors.</p></div><span class="setting-value">Not configured</span></div>
+  </section>
+
+  <section class="setting-section" id="tab-analytics">
+   <h3>Analytics preferences</h3><p class="muted">Choose the default reporting period.</p>
+   <label class="form-label">Default analytics period</label>
+   <select id="analyticsPeriod" class="form-select setting-select"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>
+   <a id="analyticsLink" class="btn btn-cyan mt-3" href="{{ url_for('admin.analytics') }}">Open Analytics</a>
+   <p class="muted small mt-3">Analytics currently reflects recorded application events. It does not represent real-time active sessions.</p>
+  </section>
+
+  <section class="setting-section" id="tab-maintenance">
+   <h3>Maintenance & operations</h3><p class="muted">Operational information and safe maintenance links.</p>
+   <div class="setting-row"><div><b>Application health</b><p>Check database connectivity and basic application status.</p></div><a class="btn btn-outline-info btn-sm" href="{{ url_for('admin.system_health') }}">Check</a></div>
+   <div class="setting-row"><div><b>Analytics export</b><p>Download recorded analytics events as CSV.</p></div><a class="btn btn-outline-info btn-sm" href="{{ url_for('admin.export_report') }}">Export</a></div>
+   <div class="setting-row"><div><b>Database backup</b><p>Backup and restore automation is not yet configured.</p></div><span class="setting-value">Not configured</span></div>
+   <div class="alert alert-warning mt-3">Destructive actions such as database reset, account deletion and maintenance mode will only be added with proper authorization, confirmations and recovery procedures.</div>
+  </section>
+ </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+ const tabs=document.querySelectorAll(".setting-tab");
+ const sections=document.querySelectorAll(".setting-section");
+ tabs.forEach(btn=>btn.addEventListener("click",()=>{
+  tabs.forEach(x=>x.classList.remove("active"));
+  sections.forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
+  localStorage.setItem("cw_settings_tab",btn.dataset.tab);
+ }));
+ const savedTab=localStorage.getItem("cw_settings_tab");
+ if(savedTab){const target=document.querySelector('[data-tab="'+savedTab+'"]');if(target)target.click();}
+ document.querySelectorAll("[data-theme-choice]").forEach(btn=>btn.addEventListener("click",()=>{
+  ClaimWiseSettings.applyTheme(btn.dataset.themeChoice);
+ }));
+ document.querySelectorAll("[data-accent]").forEach(btn=>btn.addEventListener("click",()=>{
+  ClaimWiseSettings.applyAccent(btn.dataset.accent);
+ }));
+ const compact=document.getElementById("compactMode");
+ compact.checked=localStorage.getItem("cw_compact")==="true";
+ compact.addEventListener("change",()=>{document.documentElement.classList.toggle("compact",compact.checked);localStorage.setItem("cw_compact",compact.checked)});
+ document.documentElement.classList.toggle("compact",compact.checked);
+ const motion=document.getElementById("motionMode");
+ motion.checked=localStorage.getItem("cw_motion")!=="false";
+ motion.addEventListener("change",()=>{localStorage.setItem("cw_motion",motion.checked);document.documentElement.classList.toggle("reduce-motion",!motion.checked)});
+ document.querySelectorAll(".notification-pref").forEach(el=>{const saved=localStorage.getItem("cw_notify_"+el.dataset.key);if(saved!==null)el.checked=saved==="true";});
+ document.getElementById("saveNotifications").addEventListener("click",()=>{
+  document.querySelectorAll(".notification-pref").forEach(el=>localStorage.setItem("cw_notify_"+el.dataset.key,el.checked));
+  alert("Notification preferences saved in this browser.");
+ });
+ const language=document.getElementById("languagePref"),zone=document.getElementById("timezonePref"),period=document.getElementById("analyticsPeriod");
+ language.value=localStorage.getItem("cw_language")||"en";
+ zone.value=localStorage.getItem("cw_timezone")||"Asia/Kolkata";
+ period.value=localStorage.getItem("cw_period")||"7";
+ document.getElementById("saveGeneral").addEventListener("click",()=>{
+  localStorage.setItem("cw_language",language.value);
+  localStorage.setItem("cw_timezone",zone.value);
+  localStorage.setItem("cw_period",period.value);
+  alert("General preferences saved in this browser.");
+ });
+ document.getElementById("analyticsLink").href="{{ url_for('admin.analytics') }}?period="+period.value;
+ period.addEventListener("change",()=>document.getElementById("analyticsLink").href="{{ url_for('admin.analytics') }}?period="+period.value);
+})();
+</script>
+{% endblock %}

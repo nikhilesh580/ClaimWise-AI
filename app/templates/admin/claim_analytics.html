@@ -1,0 +1,45 @@
+{% extends "admin/layout.html" %}
+{% block title %}Claim Analytics{% endblock %}
+{% block heading %}Claim Analytics Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="stat"><div class="stat-label">TOTAL CLAIMS</div><div class="stat-value">{{ total_claims }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat"><div class="stat-label">SUBMITTED AMOUNT</div><div class="stat-value">?{{ "%.2f"|format(total_amount) }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat"><div class="stat-label">AVERAGE CLAIM AMOUNT</div><div class="stat-value">?{{ "%.2f"|format(average_amount) }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat"><div class="stat-label">UNDER REVIEW / SUBMITTED</div><div class="stat-value">{{ pending_count }}</div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-6"><div class="panel h-100"><div class="panel-title">Claim Status Distribution</div><div style="height:300px"><canvas id="claimStatusChart"></canvas></div></div></div>
+  <div class="col-md-6"><div class="panel h-100"><div class="panel-title">Claim Type Distribution</div><div style="height:300px"><canvas id="claimTypeChart"></canvas></div></div></div>
+</div>
+<div class="panel">
+  <div class="panel-title">Review Summary</div>
+  <div class="row g-3 mt-1">
+    <div class="col-md-4"><div class="stat"><div class="stat-label">APPROVED STATUS</div><div class="stat-value">{{ approved_count }}</div></div></div>
+    <div class="col-md-4"><div class="stat"><div class="stat-label">REJECTED STATUS</div><div class="stat-value">{{ rejected_count }}</div></div></div>
+    <div class="col-md-4"><div class="stat"><div class="stat-label">PENDING REVIEW</div><div class="stat-value">{{ pending_count }}</div></div></div>
+  </div>
+  <p class="muted mt-3 mb-0">These figures reflect recorded administrative claim statuses and submitted amounts. They do not represent insurance payouts.</p>
+  <a class="btn btn-cyan mt-3" href="{{ url_for('admin.export_claims_report') }}">Export Claim Report CSV</a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('claimStatusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ status_labels|tojson }},
+    datasets: [{ data: {{ status_values|tojson }}, backgroundColor: ['#00e5d4','#399bff','#a78bfa','#f59e0b','#ef4444'] }]
+  },
+  options: { responsive: true, maintainAspectRatio: false }
+});
+new Chart(document.getElementById('claimTypeChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ type_labels|tojson }},
+    datasets: [{ label: 'Claims', data: {{ type_values|tojson }}, backgroundColor: '#399bff' }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+</script>
+{% endblock %}

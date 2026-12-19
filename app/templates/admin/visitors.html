@@ -1,0 +1,21 @@
+{% extends "admin/layout.html" %}
+{% block title %}Visitors{% endblock %}
+{% block heading %}Visitor Intelligence{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+ <div class="col-md-4"><div class="stat"><div class="stat-label">UNIQUE VISITOR REFERENCES</div><div class="stat-value">{{ total_visitors }}</div></div></div>
+ <div class="col-md-4"><div class="stat"><div class="stat-label">RECORDED PAGE VIEWS</div><div class="stat-value">{{ total_views }}</div></div></div>
+ <div class="col-md-4"><div class="stat"><div class="stat-label">ESTIMATED INCOMPLETE REGISTRATIONS*</div><div class="stat-value">{{ abandoned }}</div></div></div>
+</div>
+<div class="panel mb-4">
+ <div class="panel-title">Visitor Activity Timeline</div>
+ <div class="panel-sub">Recent anonymous and registered-user events</div>
+ <div class="table-responsive mt-3"><table class="table">
+ <thead><tr><th>Event</th><th>Page</th><th>Visitor reference</th><th>Account</th><th>Timestamp</th></tr></thead>
+ <tbody>{% for event in events %}
+ <tr><td>{{ event.event_type }}</td><td>{{ event.path }}</td><td><code>{{ event.visitor_id[:12] }}…</code></td><td>{{ event.user_id or "Anonymous" }}</td><td>{{ event.created_at.strftime("%d %b %Y %H:%M") }}</td></tr>
+ {% else %}<tr><td colspan="5">No activity recorded.</td></tr>{% endfor %}</tbody>
+ </table></div>
+</div>
+<p class="muted small">*Estimate only: session changes and browser changes can affect attribution. Visitors are not identified through fingerprinting or guessed identities. This page does not represent a real-time active-user count.</p>
+{% endblock %}

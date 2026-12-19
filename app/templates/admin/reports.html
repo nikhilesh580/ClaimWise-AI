@@ -1,0 +1,39 @@
+{% extends "admin/layout.html" %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports & Data Export{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="panel h-100">
+      <div class="panel-title">Claim Analytics Dashboard</div>
+      <p class="muted">View actual claim counts, statuses, claim types and amount summaries.</p>
+      <a class="btn btn-cyan" href="{{ url_for('admin.claim_analytics') }}">Open Claim Analytics</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="panel h-100">
+      <div class="panel-title">Claim CSV Export</div>
+      <p class="muted">Export up to 10,000 recorded claim records.</p>
+      <a class="btn btn-cyan" href="{{ url_for('admin.export_claims_report') }}">Download Claim CSV</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="panel h-100">
+      <div class="panel-title">Visitor Analytics CSV</div>
+      <p class="muted">Export recorded website traffic and registration events.</p>
+      <a class="btn btn-outline-info" href="{{ url_for('admin.export_report') }}">Download Analytics CSV</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="panel h-100">
+      <div class="panel-title">Website Traffic Analytics</div>
+      <p class="muted">Review recorded traffic and registration charts.</p>
+      <a class="btn btn-outline-info" href="{{ url_for('admin.analytics') }}">Open Visitor Analytics</a>
+    </div>
+  </div>
+</div>
+<div class="alert alert-info mt-3">
+  Claim reports and visitor analytics are separate. Amounts are submitted claim amounts, not approved payouts.
+  Access is restricted to administrators.
+</div>
+{% endblock %}

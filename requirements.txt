@@ -1,0 +1,14 @@
+﻿Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-WTF
+email-validator
+python-dotenv
+pandas
+numpy
+scikit-learn
+reportlab
+Pillow
+gunicorn
+psycopg2-binary
+pytest
