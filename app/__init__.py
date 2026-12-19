@@ -1,4 +1,5 @@
-﻿from flask import Flask, render_template, jsonify, request
+import os
+from flask import Flask, render_template, jsonify, request
 import click
 from flask_login import current_user
 from config import Config
@@ -103,6 +104,50 @@ def create_app():
 
         click.echo("Administrator account created successfully.")
         click.echo("You can now sign in at /admin/login.")
+
+    @app.cli.command("repair-admin")
+    def repair_admin():
+        """Securely create or repair the production administrator."""
+        if os.getenv("RENDER", "").lower() != "true":
+            raise click.ClickException(
+                "This command can only run inside the Render environment."
+            )
+
+        email = click.prompt("Administrator email").strip().lower()
+        name = click.prompt("Administrator name").strip()
+        password = click.prompt(
+            "New administrator password",
+            hide_input=True,
+            confirmation_prompt=True
+        )
+
+        if not email or "@" not in email or len(email) > 150:
+            raise click.ClickException("Enter a valid email address.")
+
+        if not name or len(name) > 100:
+            raise click.ClickException("Enter a valid administrator name.")
+
+        if len(password) < 12:
+            raise click.ClickException(
+                "Password must contain at least 12 characters."
+            )
+
+        admin = User.query.filter_by(email=email).first()
+
+        if admin:
+            admin.name = name
+            admin.role = "ADMIN"
+            admin.set_password(password)
+            action = "Existing account repaired"
+        else:
+            admin = User(name=name, email=email, role="ADMIN")
+            admin.set_password(password)
+            db.session.add(admin)
+            action = "Administrator account created"
+
+        db.session.commit()
+        click.echo(action + " successfully.")
+
     with app.app_context():
         db.create_all()
 
