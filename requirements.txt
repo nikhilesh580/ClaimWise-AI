@@ -12,3 +12,4 @@ Pillow
 gunicorn
 psycopg2-binary
 pytest
+psycopg[binary]>=3.2,<4
